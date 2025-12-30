@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Venda Runner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    background: #000;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#score {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    color: white;
+    font-size: 20px;
+    z-index: 10;
+}
+
+canvas {
+    display: block;
+    margin: auto;
+    background: #1c1c1c;
+}
+</style>
+</head>
+
+<body>
+
+<div id="score">Score: 0</div>
+<canvas id="game" width="400" height="600"></canvas>
+
+<script>
+// CANVAS SETUP
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// PLAYER
+let player = {
+    x: 180,
+    y: 520,
+    w: 40,
+    h: 40,
+    speed: 30
+};
+
+// GAME DATA
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+// CONTROLS (KEYBOARD)
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" && player.x > 0) {
+        player.x -= player.speed;
+    }
+    if (e.key === "ArrowRight" && player.x < canvas.width - player.w) {
+        player.x += player.speed;
+    }
+});
+
+// CREATE OBSTACLES
+function createObstacle() {
+    obstacles.push({
+        x: Math.random() * (canvas.width - 40),
+        y: -40,
+        w: 40,
+        h: 40,
+        speed: 4
+    });
+}
+
+// DRAW PLAYER
+function drawPlayer() {
+    ctx.fillStyle = "lime";
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+}
+
+// DRAW OBSTACLES
+function drawObstacles() {
+    ctx.fillStyle = "red";
+    obstacles.forEach(o => {
+        o.y += o.speed;
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+
+        // COLLISION DETECTION
+        if (
+            player.x < o.x + o.w &&
+            player.x + player.w > o.x &&
+            player.y < o.y + o.h &&
+            player.y + player.h > o.y
+        ) {
+            endGame();
+        }
+    });
+
+    obstacles = obstacles.filter(o => o.y < canvas.height);
+}
+
+// GAME OVER
+function endGame() {
+    gameOver = true;
+    alert("Game Over!\nScore: " + score);
+    location.reload();
+}
+
+// GAME LOOP
+function update() {
+    if (gameOver) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawPlayer();
+    drawObstacles();
+
+    score++;
+    document.getElementById("score").innerText = "Score: " + score;
+
+    requestAnimationFrame(update);
+}
+
+// START GAME
+setInterval(createObstacle, 1200);
+update();
+</script>
+
+</body>
+</html>
